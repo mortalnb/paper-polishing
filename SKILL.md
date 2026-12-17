@@ -87,6 +87,8 @@ Load only the reference files needed for the active path and mode:
 
 Rewrite cleanly while preserving 100% of original equations, mathematical conditions, citations, and quantitative findings.
 
+**Mode 2 Full-Paper Safeguard**: When polishing an entire manuscript, edit systematically section by section (Abstract & Sec. I → Modeling → Theory/Proofs → Simulation/Experiments & Captions → Conclusion), preserving every display/inline equation, theorem step, table cell, and reference verbatim unless fixing obvious prose typos, and run the Cross-Section Consistency Audit in [04_middle_sections_rules.md](./references/04_middle_sections_rules.md) before Step 4.
+
 ### Step 4: Automated Audit & Conservation Verification
 Run [audit_manuscript.py](./scripts/audit_manuscript.py) to compare the original text against the revised text:
 

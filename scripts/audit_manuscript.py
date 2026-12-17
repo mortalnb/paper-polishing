@@ -152,8 +152,21 @@ def extract_citations(text: str, fmt: str) -> Set[str]:
     return cites
 
 
+def _replace_display_math(match: re.Match[str]) -> str:
+    """Replace display math with '. ' if it ends a sentence, else ' '."""
+    body = (match.group(2) or match.group(3) or match.group(4) or "").strip()
+    body = re.sub(
+        r"(?:\\end\{(?:aligned|cases|array|split|matrix|bmatrix|pmatrix)\}|\\label\{[^}]+\}|\\right\.|\\(?:notag|nonumber|quad|qquad)\b|\\[!;,\\]|\s)+$",
+        "",
+        body,
+    )
+    if re.search(r"(?<!\\right)[.。!?！？]$", body):
+        return ". "
+    return " "
+
+
 def strip_math_and_commands(text: str, fmt: str) -> str:
-    cleaned = DISPLAY_MATH_RE.sub(" ", text)
+    cleaned = DISPLAY_MATH_RE.sub(_replace_display_math, text)
     cleaned = INLINE_MATH_RE.sub(" ", cleaned)
     if fmt == "tex":
         # Remove theorem/lemma/notation headers & non-prose blocks for sentence-length/style scans

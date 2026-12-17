@@ -84,7 +84,7 @@ flowchart LR
 
 ### Scope Modes
 - **Mode 1 — Abstract & Introduction Deep Polish**: Full-manuscript read + intro-to-body audit, followed by deep restructuring and polishing of Abstract, Keywords, and Section I (preserving the original Title verbatim by default, with optional suggestions listed in the memo).
-- **Mode 2 — Full-Paper Alignment *(Default)***: Mode 1 plus full-manuscript consistency across Problem Formulation, Theorems/Proofs, Simulation/Experimental Discussions, Figure/Table Captions, and Conclusion.
+- **Mode 2 — Full-Paper Alignment *(Default)***: Mode 1 plus full-manuscript alignment across Problem Formulation, Theorems/Proofs (preserving substantive derivations verbatim), Remarks, Simulation/Experimental Discussions, Figure/Table Captions, Conclusion, and a mandatory paper-wide cross-section consistency audit (method naming, acronym lifecycle, assumption–validation parity, and symbol overloading).
 
 ### Language Paths
 | Path | Best For | Key Focus |
