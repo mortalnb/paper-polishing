@@ -24,7 +24,7 @@
 
 ---
 
-## 快速安装
+## 快速安装（最快的方法是直接把链接丢给agent让agent自己来）
 
 `paper-polishing` 遵循通用 `SKILL.md` 规范，兼容 **Antigravity**、**Claude Code**、**Cursor**、**Codex** 等支持 `SKILL.md` 的 Agent 工具。
 
