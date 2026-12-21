@@ -305,7 +305,7 @@ def run_conservation_audit(before_text: str, before_fmt: str, after_text: str, a
         findings.append({
             "level": "ADVISORY",
             "category": "conservation.numbers",
-            "message": f"Numbers omitted in revised prose (expected if trimming Abstract/Conclusion): {dropped_nums[:15]}",
+            "message": f"Numbers omitted in revised prose (expected when trimming Abstract/Conclusion or figure-redundant/hardware details): {dropped_nums[:15]}",
         })
 
     return findings
@@ -409,6 +409,7 @@ def run_english_checks(text: str, fmt: str) -> List[Dict[str, Any]]:
         (r"\balways\b", "always (avoid absolute qualifiers for empirical/adversarial behavior)"),
         (r"\b(?:clip|clipped|clipping|raw)\b", "clip/raw (for actuator saturation prefer 'saturated/unsaturated'; ignore if signal/image processing)"),
         (r"\bswitched\b", "switched (keep only if plant/controller genuinely switches; otherwise use 'piecewise')"),
+        (r"\b(?:arise|arises|arising)\s+naturally\b|\bnaturally\s+emerge(?:s|d)?\b", "arise naturally / naturally emerge (prefer concrete engineering verbs like 'are imposed by' or 'follow directly from')"),
         (r"\b(?:LMI|LMIs|LKF|Lyapunov--Krasovskii|H_\\infty|H-infinity)\b", "LMI/LKF/H_inf in non-proof text (keep only if central novelty)"),
     ]
     for pat, label in advisory_patterns:
@@ -438,6 +439,31 @@ def run_english_checks(text: str, fmt: str) -> List[Dict[str, Any]]:
                 "message": f"{label} — {len(hits)} hit(s)",
             })
 
+    # ADVISORY 2b: Percentage vs. percentage-point ambiguity in overhead claims
+    pct_delta_hits = re.findall(
+        r"\+\s*\d+(?:\.\d+)?\s*(?:\\%|%)\s*\$?\s+(?:computational|CPU|execution|overhead|load)\s*(?:increase|overhead|rise|penalty)?",
+        body,
+        re.IGNORECASE,
+    )
+    if pct_delta_hits:
+        findings.append({
+            "level": "ADVISORY",
+            "category": "metrics.pct_vs_pp",
+            "message": f"Check whether '+X%' denotes percentage points vs. relative increase (prefer sampling-period headroom framing for tiny CPU shares): {pct_delta_hits[:4]}",
+        })
+
+    # ADVISORY 2c: Hardware datasheet trivia leaking into control-paper prose
+    hw_hits = re.findall(
+        r"\b(?:Flash|SRAM|static\s+RAM|KB|MHz|baud|DWT|WCET|UART|ANSI\s+C)\b",
+        prose,
+    )
+    if hw_hits:
+        findings.append({
+            "level": "ADVISORY",
+            "category": "experimental.hardware_datasheet",
+            "message": f"Possible embedded-hardware datasheet detail(s) in prose (keep only if central to the contribution): {Counter(hw_hits).most_common(6)}",
+        })
+
     # ADVISORY 3: Abstract discipline (length & unused acronyms inside Abstract)
     abs_match = None
     if fmt == "tex":
@@ -454,6 +480,26 @@ def run_english_checks(text: str, fmt: str) -> List[Dict[str, Any]]:
                 "category": "abstract.length",
                 "message": f"Abstract has ~{abs_words} words (typical crisp IEEE target is ~120–160 words); check for flowchart or metric bloat.",
             })
+
+    # ADVISORY 4b: Metric-stuffed single sentences in narrative prose (preserve inline math numbers)
+    raw_prose_src = re.sub(r"\\begin\{(?:table\*?|figure\*?|equation\*?|align\*?|flalign\*?|gather\*?)\}.*?\\end\{(?:table\*?|figure\*?|equation\*?|align\*?|flalign\*?|gather\*?)\}", " ", body, flags=re.DOTALL)
+    raw_prose_src = re.sub(r"\\(?:ref|eqref|cite|label|subsection|subsubsection|section)\{[^}]*\}", "", raw_prose_src)
+    raw_prose_src = re.sub(r"\\(?:text|mathrm|mathbf|mathit)\{([^}]*)\}", r"\1", raw_prose_src)
+    raw_sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", raw_prose_src)) if len(s.strip()) > 10]
+    metric_dumps = [
+        s for s in raw_sents
+        if len(re.findall(r"(?<![A-Za-z_])\d+(?:[.,]\d+)+|\b\d+\\,\d+\b|\d+(?:\.\d+)?\\?%", s)) >= 4
+        and not re.search(r"parameters?\s+(?:are|is)\s+(?:specified|set|listed|given)", s, re.IGNORECASE)
+        and "Table~" not in s
+        and "Setting " not in s
+    ]
+    if metric_dumps:
+        findings.append({
+            "level": "ADVISORY",
+            "category": "rhythm.metric_dump",
+            "message": f"{len(metric_dumps)} narrative sentence(s) pack 4+ quantitative metrics; consider keeping only headline takeaways and letting tables/figures carry granular details.",
+            "details": {"sample": metric_dumps[0][:140] + "..."},
+        })
 
     # ADVISORY 4: Sentence rhythm on narrative prose (full-body > 45w; Abstract/Intro tighter > 35w & density check)
     sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", narrative)) if len(s.strip()) > 5]

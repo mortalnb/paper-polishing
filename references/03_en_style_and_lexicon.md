@@ -76,6 +76,7 @@ Even when a manuscript's macro logic is completely clear in Chinese, direct tran
 | `alongside` | Slightly journalistic | `together with`, `compared with` | — |
 | `contrasts` | Slightly stiff for figure descriptions | `compares` | — |
 | `payload fabrication` / `telematics domains` | Overly dense / niche IT jargon | `data tampering` / `vehicle subsystems` | Paper is specifically in cybersecurity / automotive telematics |
+| `arise naturally` / `naturally emerge` | Abstract or literary phrasing for physical/model constraints | `are imposed by`, `follow directly from`, `are governed by` | Purely mathematical emergence (e.g., asymptotic properties) |
 | `certify` / `certified pair` | Ambiguous with cryptographic authentication | `verify` / `verified controller–trigger pair` | Formal certificate-based verification (e.g., barrier certificates, cryptographic certificates) |
 | Explicit `LMI` / `LKF` / `H_\infty` in Abstract, Intro, Conclusion | Routine proof machinery can look dated if over-advertised in non-proof prose | `sufficient stability and disturbance-attenuation criteria`, `convex matrix inequalities` | The paper's core novelty *is* a new LMI relaxation, LKF structure, or $H_\infty$ theory |
 | Overusing `coupled / decoupled` | Generic buzzword filler | `combined effect`, `to evaluate the contribution of ...`, `independent of` | Describing genuine physical or dynamical state coupling/decoupling |
@@ -101,7 +102,10 @@ Even when a manuscript's macro logic is completely clear in Chinese, direct tran
 5. **Disambiguating Mathematical Phrases**
    - Avoid compressed phrases that invite misreading (e.g., write `the quadratic state-derivative term` instead of `the quadratic derivative`, which can be misread as a second-order derivative).
    - Keep symbol usage uniform (`z(t)` vs. `z`, `x_k` vs. `x`). Avoid abstract verbal pointers (`the first entry`, `the second quantity`) when naming the variable explicitly (`z_1(t) = \ddot{z}_s(t)`) is immediately clear.
-6. **LaTeX Layout Hygiene (When Editing `.tex`)**
+6. **Percentage vs. Percentage-Point Precision & Small-Baseline Framing**
+   - Distinguish **percentage points** (`pp` / `percentage points`: `0.45% - 0.21% = 0.24 percentage points`) from **relative percentage change** (`(9.04 - 4.28)/4.28 = +111%`). Never write a percentage-point delta as `+0.24% increase`.
+   - When comparing two tiny execution times or CPU shares (e.g., both `< 1%` of the sampling period), anchor the prose to **control-cycle utilization and available headroom** (e.g., `leaving over 99.5% of each control cycle available`) rather than presenting a ratio or delta that makes negligible overhead sound disproportionately large—while keeping the exact numbers visible and honest.
+7. **LaTeX Layout Hygiene (When Editing `.tex`)**
    - Add `\noindent` after figures or equations when the continuing text is not a new logical paragraph.
    - Use `flalign*` (or cleanly aligned `align*`) for long multi-row matrix block definitions so columns left-align cleanly without Overfull `\hbox` warnings.
    - Number displayed equations consistently (leave only pure matrix-definition display blocks unnumbered when appropriate).
